@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Week 13 — Ambient Display: Build Skills</title>
+    <link rel="stylesheet" href="journal.css">
+  </head>
+  <body class="week-seven-page week-nine-page ambient-page">
+    <header class="masthead"><h1><a href="index.html">TDF</a></h1><h1>Ambient Display</h1><h1>Yuwen Wang</h1></header>
+
+    <main>
+      <h2 class="week-title">Week 13</h2>
+      <p>Before starting the Ambient Display project, we practiced the skills we would need for it: play, and build skills.</p>
+
+      <h3 class="day">Tuesday, Nov 17 · Heat-set inserts</h3>
+
+      <section class="entry" id="heat-set">
+        <h4 class="section">✦ Heat-set inserts <span class="tag fab">FABRICATION</span></h4>
+        <div class="amb-grid two">
+          <figure><img src="assets/source/W13/04-heatset-press.jpg" width="1600" height="1600" loading="lazy" alt="A heated press pushing a small brass insert into a white 3D-printed test piece"><figcaption>Pressing a brass insert into a 3D printed test piece.</figcaption></figure>
+          <figure><img src="assets/source/W13/05-heatset-result.jpg" width="1200" height="1600" loading="lazy" alt="A 3D-printed test piece with five brass threaded inserts seated in its holes"><figcaption>Five inserts in the test piece.</figcaption></figure>
+        </div>
+        <ul class="notes">
+          <li>I pressed brass threaded inserts into a 3D printed test piece with a heated press.</li>
+          <li>The heat softens the plastic, so the insert sinks in. When it cools down, the plastic holds it.</li>
+          <li>This gives a printed part metal screw threads.</li>
+        </ul>
+        <p><strong>Reflection:</strong> trying it on a test piece first means a mistake doesn't cost a real part. And a printed part that needs to be opened again can use real screws.</p>
+      </section>
+
+      <hr class="section-divider">
+
+      <h3 class="day">Thursday, Nov 19 · Soldering &amp; web API</h3>
+
+      <section class="entry" id="feather">
+        <h4 class="section">✦ Soldering the ESP32 Feather V2 <span class="tag micro">MICROELECTRONICS</span></h4>
+        <div class="amb-grid four">
+          <figure><img src="assets/source/W13/06-feather-before-1.jpg" width="1200" height="1600" loading="lazy" alt="The Feather ESP32 V2 sitting on header pins pushed into a breadboard"><figcaption>The breadboard holds the pins straight.</figcaption></figure>
+          <figure><img src="assets/source/W13/07-feather-before-2.jpg" width="1200" height="1600" loading="lazy" alt="Soldering bench with a fume extractor, a heat gun and the Feather on a breadboard"><figcaption>The soldering bench.</figcaption></figure>
+          <figure><img src="assets/source/W13/09-feather-after.jpg" width="1200" height="1600" loading="lazy" alt="The Feather with both rows of header pins soldered"><figcaption>All header pins soldered.</figcaption></figure>
+          <figure><img src="assets/source/W13/10-feather-side-1.jpg" width="1200" height="1600" loading="lazy" alt="Side view of the soldered Feather showing the solder joints along the header"><figcaption>Checking the joints from the side.</figcaption></figure>
+        </div>
+        <ul class="notes">
+          <li>I soldered header pins onto the Feather. This is the board that later runs the whole turntable.</li>
+          <li>A breadboard held both rows of pins straight while I worked, so the board still fits back into a breadboard afterwards.</li>
+          <li>Afterwards I checked the joints from the side.</li>
+        </ul>
+        <p><strong>Reflection:</strong> the side view shows things the top view hides, like a joint that is not fully filled. I used the same routine later for the amplifier and the stylus LED.</p>
+      </section>
+
+      <section class="entry" id="web-api">
+        <h4 class="section">✦ Finding a web API: BirdWeather <span class="tag micro">MICROELECTRONICS</span></h4>
+        <p>The homework asked us to find an interesting web API. I chose <strong>BirdWeather</strong>, a network of listening stations around the world.</p>
+        <ul class="notes">
+          <li>Every station runs the BirdNET bird classifier on what it hears.</li>
+          <li>BirdWeather publishes each detection: the species, where it was heard, how sure BirdNET is, and a link to the recording with the start and end time of the call.</li>
+          <li>It is a GraphQL API: one POST request to <code>https://app.birdweather.com/graphql</code>, and I say exactly which fields I want back.</li>
+        </ul>
+        <p>This is the query the turntable ends up using:</p>
+        <pre class="nine-code"><code>detections(first: 40,
+           period: {count: $m, unit: "minute"},   // the last 15 (or 60) minutes
+           ne: $ne, sw: $sw,                      // a map box around one longitude
+           timeOfDayGte: 430, timeOfDayLte: 800,  // early morning at the station
+           validSoundscape: true,                 // only detections with a recording
+           confidenceGte: 0.7) {                  // BirdNET is fairly sure
+  nodes {
+    species    { commonName }
+    soundscape { url startTime endTime }      // FLAC file + where the bird is in it
+  }
+}</code></pre>
+        <p><strong>Reflection:</strong> the data is live and comes from all over the world. So it can answer a question like: where is it dawn right now, and what do the birds sound like there? That became the idea for the project.</p>
+      </section>
+
+      <a class="back" href="week-14.html">Next: Week 14 →</a><br>
+      <a class="back" href="index.html">← Back to journal</a>
+    </main>
+  </body>
+</html>

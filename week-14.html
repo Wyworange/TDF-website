@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Week 14 — Ambient Display: Concept &amp; Modules</title>
+    <link rel="stylesheet" href="journal.css">
+  </head>
+  <body class="week-seven-page week-nine-page ambient-page">
+    <header class="masthead"><h1><a href="index.html">TDF</a></h1><h1>Ambient Display</h1><h1>Yuwen Wang</h1></header>
+
+    <main>
+      <h2 class="week-title">Week 14</h2>
+
+      <h3 class="day">Tuesday, Nov 24 · Concept &amp; the sound module</h3>
+
+      <section class="entry" id="concept">
+        <h4 class="section">✦ Concept: Dawn Chorus Turntable</h4>
+        <p class="tagline">Dawn is always breaking somewhere. This turntable lets you hear it.</p>
+        <ul class="notes">
+          <li>A clear disc engraved with a world map turns to the place where the sun is rising.</li>
+          <li>Lower the stylus, and it plays birdsong recorded near that longitude.</li>
+          <li>The recordings come from BirdWeather (see <a class="inline-link" href="week-13.html#web-api">Week 13</a>).</li>
+        </ul>
+        <p>This was a team project with Danlin Huang. My main part was the technology and the code.</p>
+
+        <h4 class="section">✦ System diagram</h4>
+        <div class="system-diagram">
+          <div class="diagram-scroll">
+            <svg viewBox="0 0 1200 600" role="img" aria-labelledby="amb-sys-title amb-sys-desc" font-family="Instrument Sans, Arial, sans-serif">
+              <title id="amb-sys-title">Dawn Chorus Turntable system diagram</title>
+              <desc id="amb-sys-desc">Lane 1, where is dawn: every second the Feather takes the clock time from the internet, calculates the longitude where local solar time is 6 am, converts it into a map angle, and the 28BYJ-48 stepper on a ULN2003 driver turns the map disc through a 12 to 1 drive wheel. A home Hall sensor re-zeros the disc once per turn. Lane 2, listening: when the tonearm Hall sensor sees the arm on the map, playback starts and the stylus LED fades in; lifting the arm stops it. The Feather asks the BirdWeather GraphQL API for detections within 10 degrees of the dawn longitude from the last 15 minutes, widening to 60 minutes if there are none. Lane 3, sound: the board streams and decodes the FLAC recording, resamples it to 24 kHz mono, cleans the clip by skipping quiet clips, trimming to the bird windows and normalising the peak to minus 3 dB, then sends it over I2S to the MAX98357A amplifier and speaker, preparing the next clip while the current one plays.</desc>
+              <defs>
+                <marker id="amb-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#242424"/></marker>
+                <marker id="amb-arrow-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#888"/></marker>
+              </defs>
+              <g font-size="14" font-weight="700" letter-spacing="2" fill="#666">
+                <text x="30" y="36">1 · WHERE IS DAWN (EVERY SECOND)</text>
+                <text x="30" y="232">2 · LISTENING (ARM ON THE MAP)</text>
+                <text x="30" y="422">3 · SOUND (ON THE BOARD)</text>
+              </g>
+              <g font-size="16" text-anchor="middle">
+                <rect x="40" y="56" width="200" height="86" rx="8" fill="#fff" stroke="#242424"/>
+                <text x="140" y="88" font-weight="700">Clock</text><text x="140" y="110" font-size="13" fill="#555">time from the internet</text><text x="140" y="128" font-size="13" fill="#555">(NTP, UTC)</text>
+                <rect x="290" y="56" width="260" height="86" rx="8" fill="#fff" stroke="#242424"/>
+                <text x="420" y="88" font-weight="700">dawnLongitude()</text><text x="420" y="110" font-size="13" fill="#555">where is solar time 06:00?</text><text x="420" y="128" font-size="13" fill="#555">+ equation-of-time correction</text>
+                <rect x="600" y="56" width="260" height="86" rx="8" fill="#fff" stroke="#242424"/>
+                <text x="730" y="88" font-weight="700">Map angle</text><text x="730" y="110" font-size="13" fill="#555">stylus angle − dawn longitude</text><text x="730" y="128" font-size="13" fill="#555">shortest way round</text>
+                <rect x="910" y="56" width="250" height="86" rx="8" fill="#e6e1f5" stroke="#242424"/>
+                <text x="1035" y="88" font-weight="700">28BYJ-48 + ULN2003</text><text x="1035" y="110" font-size="13" fill="#555">turns the map disc</text><text x="1035" y="128" font-size="13" fill="#555">Ø240 disc / Ø20 wheel = 12 : 1</text>
+                <rect x="910" y="160" width="250" height="40" rx="8" fill="#fff" stroke="#888" stroke-dasharray="5 4"/>
+                <text x="1035" y="185" font-size="13" fill="#555">home Hall sensor re-zeros each turn</text>
+
+                <rect x="40" y="252" width="200" height="86" rx="8" fill="#fff" stroke="#242424"/>
+                <text x="140" y="284" font-weight="700">Tonearm Hall</text><text x="140" y="306" font-size="13" fill="#555">magnet in the arm:</text><text x="140" y="324" font-size="13" fill="#555">arm down = play</text>
+                <rect x="290" y="252" width="260" height="86" rx="8" fill="#fff" stroke="#242424"/>
+                <text x="420" y="284" font-weight="700">Playback on</text><text x="420" y="306" font-size="13" fill="#555">stylus LED fades in (0.3 s)</text><text x="420" y="324" font-size="13" fill="#555">arm lifted = stop at once</text>
+                <rect x="600" y="252" width="560" height="86" rx="8" fill="#fff" stroke="#242424"/>
+                <text x="880" y="284" font-weight="700">BirdWeather GraphQL API</text><text x="880" y="306" font-size="13" fill="#555">detections within ±10° of the dawn longitude, confidence ≥ 0.7</text><text x="880" y="324" font-size="13" fill="#555">last 15 min (widen to 60 min if empty) · refreshed every minute</text>
+
+                <rect x="40" y="442" width="250" height="86" rx="8" fill="#f7f7f5" stroke="#242424"/>
+                <text x="165" y="474" font-weight="700">Stream + decode FLAC</text><text x="165" y="496" font-size="13" fill="#555">on the board, no file saved</text><text x="165" y="514" font-size="13" fill="#555">into PSRAM</text>
+                <rect x="330" y="442" width="250" height="86" rx="8" fill="#f7f7f5" stroke="#242424"/>
+                <text x="455" y="474" font-weight="700">Resample</text><text x="455" y="496" font-size="13" fill="#555">any rate → 24 kHz</text><text x="455" y="514" font-size="13" fill="#555">stereo → mono</text>
+                <rect x="620" y="442" width="260" height="86" rx="8" fill="#f7f7f5" stroke="#242424"/>
+                <text x="750" y="474" font-weight="700">Clean the clip</text><text x="750" y="496" font-size="13" fill="#555">skip if too quiet · trim to birds</text><text x="750" y="514" font-size="13" fill="#555">peak → −3 dB</text>
+                <rect x="920" y="442" width="240" height="86" rx="8" fill="#242424" stroke="#242424"/>
+                <text x="1040" y="474" font-weight="700" fill="#fff">MAX98357A → speaker</text><text x="1040" y="496" font-size="13" fill="#ddd">I2S, 24 kHz</text><text x="1040" y="514" font-size="13" fill="#ddd">next clip ready in advance</text>
+              </g>
+              <g stroke="#242424" stroke-width="1.6" marker-end="url(#amb-arrow)">
+                <line x1="240" y1="99" x2="288" y2="99"/><line x1="550" y1="99" x2="598" y2="99"/><line x1="860" y1="99" x2="908" y2="99"/>
+                <line x1="240" y1="295" x2="288" y2="295"/><line x1="550" y1="295" x2="598" y2="295"/>
+                <polyline points="880,338 880,385 165,385 165,440" fill="none"/>
+                <line x1="290" y1="485" x2="328" y2="485"/><line x1="580" y1="485" x2="618" y2="485"/><line x1="880" y1="485" x2="918" y2="485"/>
+              </g>
+              <polyline points="420,142 420,210 820,210 820,250" fill="none" stroke="#888" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#amb-arrow-g)"/>
+              <text x="430" y="203" font-size="13" fill="#555">dawn longitude → where to listen</text>
+              <text x="190" y="378" font-size="13" fill="#555">recording URL + bird time windows</text>
+              <text x="30" y="575" font-size="14" fill="#242424"><tspan font-weight="700">Input</tspan> time of day + live recordings  ·  <tspan font-weight="700">Process</tspan> Feather ESP32 V2  ·  <tspan font-weight="700">Output</tspan> a slowly turning map, a glowing stylus and dawn birdsong</text>
+            </svg>
+          </div>
+        </div>
+        <p><strong>Reflection:</strong> drawing the system first split it into modules: sound, motor, two sensors, the stylus LED and Wi-Fi. So I can build and test one module at a time, then put them together.</p>
+      </section>
+
+      <section class="entry" id="amp">
+        <h4 class="section">✦ Preparing the audio amplifier <span class="tag micro">MICROELECTRONICS</span></h4>
+        <div class="amb-grid">
+          <figure><img src="assets/source/W14/12-amp-header.jpg" width="1200" height="1600" loading="lazy" alt="Soldering a row of header pins onto the small MAX98357A amplifier board"><figcaption>Soldering headers onto the MAX98357A.</figcaption></figure>
+          <figure><img src="assets/source/W14/13-amp-helping-hands.jpg" width="1200" height="1600" loading="lazy" alt="The amplifier board held in the clips of a helping-hands stand"><figcaption>The amplifier held in helping hands.</figcaption></figure>
+          <figure><img src="assets/source/W14/14-amp-speaker.jpg" width="1200" height="1600" loading="lazy" alt="The amplifier with leads attached, next to the small speaker it will drive"><figcaption>Leads on, ready to meet the speaker.</figcaption></figure>
+        </div>
+        <ul class="notes">
+          <li>The MAX98357A takes digital audio (I2S) and drives the speaker directly, so I don't need a separate DAC.</li>
+          <li>I2S uses three wires: BCLK → GPIO33, LRC → GPIO32, DIN → GPIO27.</li>
+          <li>Speaker: 4–8 Ω, under 3 W.</li>
+        </ul>
+      </section>
+
+      <hr class="section-divider">
+
+      <h3 class="day">Thursday, Nov 26 · Motor &amp; leads</h3>
+
+      <section class="entry" id="stepper">
+        <h4 class="section">✦ Stepper motor and the dawn longitude <span class="tag micro">MICROELECTRONICS</span></h4>
+        <div class="figure-notes">
+          <figure class="nine-portrait"><img src="assets/source/W14/15-motor-driver.jpg" width="1200" height="1600" loading="lazy" alt="A 28BYJ-48 stepper motor plugged into its ULN2003 driver board"><figcaption>Stepper motor connected to its ULN2003 driver.</figcaption></figure>
+          <ul class="notes">
+            <li>The map disc is turned by a 28BYJ-48 stepper motor through a ULN2003 driver.</li>
+            <li>4,076 half-steps per motor turn. A Ø20 drive wheel on a Ø240 disc is 12 : 1, so one turn of the map is about 48,900 steps.</li>
+            <li>The coils are only powered while the motor moves.</li>
+            <li>A magnet on the disc passes a home Hall sensor, which resets the count every turn.</li>
+          </ul>
+        </div>
+        <p>To know where to turn, the code finds the longitude where local solar time is 06:00:</p>
+        <pre class="nine-code"><code>float dawnLongitude(time_t t) {          // longitude where local solar time is 06:00
+  struct tm g; gmtime_r(&amp;t, &amp;g);
+  float B = 2 * PI * (g.tm_yday + 1 - 81) / 364.0;
+  float eot = 9.87 * sin(2 * B) - 7.53 * cos(B) - 1.5 * sin(B);   // equation of time (min)
+  float lon = (6 - g.tm_hour - g.tm_min / 60.0 - g.tm_sec / 3600.0 - eot / 60) * 15;
+  while (lon &lt;= -180) lon += 360; while (lon &gt; 180) lon -= 360;
+  return lon;
+}</code></pre>
+        <p>Dawn moves 15° every hour, so the disc turns once a day. Every second the code turns this longitude into a target angle and takes the shorter way round.</p>
+      </section>
+
+      <section class="entry" id="leads">
+        <h4 class="section">✦ Crimping custom leads <span class="tag fab">FABRICATION</span></h4>
+        <div class="figure-notes">
+          <figure class="nine-portrait"><img src="assets/source/W14/16-crimp-wire.jpg" width="1200" height="1600" loading="lazy" alt="Crimping a small metal terminal onto the end of a wire"><figcaption>Making custom leads with metal terminals.</figcaption></figure>
+          <p>I made custom leads by crimping metal terminals onto wire, so each connection could be the length it needed instead of using long jumper wires.</p>
+        </div>
+        <p><strong>Reflection:</strong> working out the numbers before the motor runs gives me something to check: one full turn of the map should be about 48,900 steps. If the ratio or the direction is wrong, it shows straight away.</p>
+      </section>
+
+      <a class="back" href="week-15.html">Next: Week 15 →</a><br>
+      <a class="back" href="week-13.html">← Week 13</a> · <a class="back" href="index.html">Back to journal</a>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Week 15 — Ambient Display: Breadboard &amp; Iterations</title>
+    <link rel="stylesheet" href="journal.css">
+  </head>
+  <body class="week-seven-page week-nine-page ambient-page">
+    <header class="masthead"><h1><a href="index.html">TDF</a></h1><h1>Ambient Display</h1><h1>Yuwen Wang</h1></header>
+
+    <main>
+      <h2 class="week-title">Week 15</h2>
+
+      <h3 class="day">Tuesday, Dec 1 · Breadboard &amp; tonearm</h3>
+
+      <section class="entry" id="breadboard">
+        <h4 class="section">✦ Building the circuit, one module at a time <span class="tag micro">MICROELECTRONICS</span></h4>
+        <div class="amb-grid four">
+          <figure><img src="assets/source/W15/17-bench-full-1.jpg" width="1200" height="1600" loading="lazy" alt="Breadboard with the Feather, stepper driver and motor, speaker, a Hall sensor and an LED all wired together"><figcaption>First full setup: controller, motor, speaker, Hall sensor and LED.</figcaption></figure>
+          <figure><img src="assets/source/W15/18-bench-multimeter.jpg" width="1200" height="1600" loading="lazy" alt="Multimeter probes on the breadboard circuit"><figcaption>Checking the circuit with a multimeter.</figcaption></figure>
+          <figure><img src="assets/source/W15/19-led-resistor.jpg" width="1200" height="1600" loading="lazy" alt="Soldering a small resistor in line with the stylus LED lead"><figcaption>A resistor in line with the stylus LED.</figcaption></figure>
+          <figure><img src="assets/source/W15/21-bench-full-3.jpg" width="1200" height="1600" loading="lazy" alt="The breadboard circuit reconnected, with the amplifier and speaker attached"><figcaption>Reconnected with the amplifier and speaker.</figcaption></figure>
+        </div>
+        <ul class="notes">
+          <li>I prepared each module first: the amplifier, the stepper motor and its driver, and the custom leads.</li>
+          <li>Then I connected everything on one breadboard and used a multimeter to check the wiring.</li>
+          <li>The stylus LED has a 10 Ω resistor in line, which limits the current to about 80 mA.</li>
+        </ul>
+
+        <h4 class="section">✦ Circuit</h4>
+        <div class="system-diagram">
+          <div class="diagram-scroll">
+            <svg viewBox="0 0 1200 560" role="img" aria-labelledby="amb-cir-title amb-cir-desc" font-family="Instrument Sans, Arial, sans-serif">
+              <title id="amb-cir-title">Dawn Chorus Turntable circuit</title>
+              <desc id="amb-cir-desc">The Feather ESP32 V2 is in the middle, powered from USB 5 V. On the left, the tonearm Hall sensor output goes to A5 (GPIO4), the home Hall sensor output goes to A1 (GPIO25), and the data line of the LED ring, added at the last stage, goes to A0 through a 330 to 470 ohm resistor. On the right, GPIO33, 32 and 27 go to the MAX98357A amplifier's BCLK, LRC and DIN, and the amplifier drives the speaker. TX, RX, MISO and MOSI go to IN1 to IN4 of the ULN2003 driver, whose OUT1 to OUT4 drive the 28BYJ-48 stepper. SCK goes to IN6, and OUT6 (pin 11) sinks the stylus LED through a 10 ohm resistor, with the LED's other leg on 5 V. 5 V and GND are shared by all parts.</desc>
+              <rect x="460" y="40" width="240" height="440" rx="10" fill="#e9f0f7" stroke="#242424"/>
+              <text x="580" y="74" font-size="19" font-weight="700" text-anchor="middle">Feather ESP32 V2</text>
+              <text x="580" y="96" font-size="13" fill="#555" text-anchor="middle">USB 5 V in</text>
+              <g font-size="16" text-anchor="middle">
+                <rect x="40" y="70" width="220" height="80" rx="8" fill="#fff" stroke="#242424"/><text x="150" y="104" font-weight="700">Tonearm Hall</text><text x="150" y="126" font-size="13" fill="#555">A3144 · arm on map = LOW</text>
+                <rect x="40" y="200" width="220" height="80" rx="8" fill="#fff" stroke="#242424"/><text x="150" y="234" font-weight="700">Home Hall</text><text x="150" y="256" font-size="13" fill="#555">A3144 · zero of the disc</text>
+                <rect x="40" y="330" width="220" height="80" rx="8" fill="#fff" stroke="#6b5aa6" stroke-dasharray="6 4"/><text x="150" y="364" font-weight="700">Light ring</text><text x="150" y="386" font-size="13" fill="#555">WS2812, added at the end</text>
+                <rect x="860" y="50" width="160" height="120" rx="8" fill="#fff" stroke="#242424"/><text x="940" y="100" font-weight="700">MAX98357A</text><text x="940" y="122" font-size="13" fill="#555">I2S amplifier</text>
+                <rect x="1060" y="80" width="110" height="60" rx="8" fill="#242424"/><text x="1115" y="116" font-weight="700" fill="#fff">Speaker</text>
+                <rect x="860" y="220" width="160" height="230" rx="8" fill="#fff" stroke="#242424"/><text x="940" y="250" font-weight="700">ULN2003</text><text x="940" y="270" font-size="13" fill="#555">driver board</text>
+                <rect x="1060" y="240" width="110" height="80" rx="8" fill="#fff" stroke="#242424"/><text x="1115" y="276" font-weight="700">28BYJ-48</text><text x="1115" y="296" font-size="13" fill="#555">stepper</text>
+                <rect x="1060" y="380" width="110" height="70" rx="8" fill="#fff8d6" stroke="#242424"/><text x="1115" y="410" font-weight="700">Stylus LED</text><text x="1115" y="430" font-size="12" fill="#555">+ 10 Ω, anode 5 V</text>
+              </g>
+              <g stroke-width="3" fill="none">
+                <line x1="260" y1="110" x2="460" y2="110" stroke="#b8860b"/>
+                <line x1="260" y1="240" x2="460" y2="240" stroke="#b8860b"/>
+                <line x1="260" y1="370" x2="460" y2="370" stroke="#6b5aa6" stroke-dasharray="8 5"/>
+                <line x1="700" y1="80" x2="860" y2="80" stroke="#0f62fe"/><line x1="700" y1="110" x2="860" y2="110" stroke="#0f62fe"/><line x1="700" y1="140" x2="860" y2="140" stroke="#0f62fe"/>
+                <line x1="1020" y1="110" x2="1060" y2="110" stroke="#242424"/>
+                <line x1="700" y1="290" x2="860" y2="290" stroke="#198038"/><line x1="700" y1="320" x2="860" y2="320" stroke="#198038"/><line x1="700" y1="350" x2="860" y2="350" stroke="#198038"/><line x1="700" y1="380" x2="860" y2="380" stroke="#198038"/>
+                <line x1="700" y1="420" x2="860" y2="420" stroke="#e07b00"/>
+                <line x1="1020" y1="280" x2="1060" y2="280" stroke="#242424"/>
+                <line x1="1020" y1="420" x2="1060" y2="420" stroke="#e07b00"/>
+              </g>
+              <g font-size="13">
+                <text x="452" y="104" text-anchor="end">A5 · GPIO4</text><text x="268" y="104">OUT</text>
+                <text x="452" y="234" text-anchor="end">A1 · GPIO25</text><text x="268" y="234">OUT</text>
+                <text x="452" y="364" text-anchor="end">A0</text><text x="268" y="364">DIN</text>
+                <text x="708" y="74">33</text><text x="852" y="74" text-anchor="end">BCLK</text>
+                <text x="708" y="104">32</text><text x="852" y="104" text-anchor="end">LRC</text>
+                <text x="708" y="134">27</text><text x="852" y="134" text-anchor="end">DIN</text>
+                <text x="708" y="284">TX</text><text x="852" y="284" text-anchor="end">IN1</text>
+                <text x="708" y="314">RX</text><text x="852" y="314" text-anchor="end">IN2</text>
+                <text x="708" y="344">MISO</text><text x="852" y="344" text-anchor="end">IN3</text>
+                <text x="708" y="374">MOSI</text><text x="852" y="374" text-anchor="end">IN4</text>
+                <text x="708" y="414">SCK</text><text x="852" y="414" text-anchor="end">IN6</text>
+                <text x="1024" y="272" font-size="11">OUT1–4</text>
+                <text x="1024" y="412" font-size="11">OUT6</text>
+              </g>
+              <text x="40" y="520" font-size="14" fill="#242424">Power: 5 V (USB) and GND are shared by the driver board, both sensors, the amplifier, the stylus LED and the light ring. The Hall sensors use the Feather's internal pull-ups.</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="entry" id="tonearm">
+        <h4 class="section">✦ Tonearm iterations, v6 → v6.4 <span class="tag fab">FABRICATION</span></h4>
+        <p>While the circuit was on the bench, the 3D model kept changing:</p>
+        <table class="model-table iteration-table">
+          <thead><tr><th>Version</th><th>What changed</th></tr></thead>
+          <tbody>
+            <tr><td>v5.1</td><td>First complete model of the turntable.</td></tr>
+            <tr><td>v6</td><td>Smaller tonearm hub, an end stop, and a stylus LED.</td></tr>
+            <tr><td>v6.1</td><td>Magnetic detent: a steel M3 nut under the arm's Hall sensor. Hall leads rerouted.</td></tr>
+            <tr><td>v6.2</td><td>Grooved drive wheel with an O-ring and flanges, so the map disc is held front and back at the top.</td></tr>
+            <tr><td>v6.3</td><td>Rounded stylus tip with a 2.5 mm gap. Translucent rear box. Magnets and the detent nut as separate parts.</td></tr>
+            <tr><td>v6.4</td><td>Rounded-square headshell with a tube collar, and filleted arm hub and sleeves.</td></tr>
+          </tbody>
+        </table>
+        <p><strong>Reflection:</strong> a lot of these changes are where the electronics meet the body: the nut under the Hall sensor, the wheel the motor drives, the stylus LED. So the model changed together with the circuit, not after it.</p>
+      </section>
+
+      <hr class="section-divider">
+
+      <h3 class="day">Thursday, Dec 3 · Sound, self-test &amp; the bird</h3>
+
+      <section class="entry" id="sound">
+        <h4 class="section">✦ Testing the sound <span class="tag micro">MICROELECTRONICS</span></h4>
+        <p>Field recordings are uneven. Some are nearly silent, others are full of wind or insects. So before putting anything on the board, I tested a filter on my computer with <strong>24 real recordings</strong>.</p>
+        <ul class="notes">
+          <li>BirdNET (the model behind BirdWeather) is about 51.7 MB. The Feather only has 8 MB flash and 2 MB PSRAM, so it can't run on the board.</li>
+          <li>But BirdWeather already ran BirdNET on every recording, and the API gives the start and end time of each call. So I used those windows instead.</li>
+          <li>Neural noise removal (like RNNoise) is trained on voices and would remove birdsong too. So I used spectral gating, rewritten in light C++.</li>
+          <li>The filter: resample to 24 kHz → 250 Hz high-pass → find the noise floor in each band → turn the noise down by 30 dB → reject bad clips → trim to the birdsong → even out the volume.</li>
+        </ul>
+        <figure class="wide-shot"><img class="shot" src="assets/source/W15/spectrogram-starling.png" width="1500" height="260" loading="lazy" alt="Two spectrograms of the same starling recording. The top one has bright noise across the whole frame; the bottom one, after filtering, is dark except for the bird calls."><figcaption>A starling clip. Top: before (only gain and the 250 Hz high-pass). Bottom: after. Red lines are the BirdNET window, cyan lines the final trim.</figcaption></figure>
+        <div class="audio-pairs">
+          <figure><figcaption>Starling · before</figcaption><audio controls preload="none" src="assets/source/W15/starling-before.wav"></audio></figure>
+          <figure><figcaption>Starling · after</figcaption><audio controls preload="none" src="assets/source/W15/starling-after.wav"></audio></figure>
+          <figure><figcaption>Bellbird · before</figcaption><audio controls preload="none" src="assets/source/W15/bellbird-before.wav"></audio></figure>
+          <figure><figcaption>Bellbird · after</figcaption><audio controls preload="none" src="assets/source/W15/bellbird-after.wav"></audio></figure>
+        </div>
+        <p><strong>Result:</strong> 14 clips passed and 10 were rejected, mostly for distant birds, heavy noise or constant insect sound. The clips that passed came out at a similar volume (−19.5 to −23.6 dBFS).</p>
+        <p><strong>From the test to the board:</strong> the firmware uses a lighter version. The board decodes the FLAC while it downloads, resamples it to 24 kHz, skips clips that are too quiet (peak below −50 dB), keeps the BirdNET windows plus 0.5 s on each side, and raises the peak to −3 dB. In a check of 160 clips, about a quarter peaked below −50 dB, some as low as −67 dB. Boosted that far, they are mostly digital noise. I also wrote a small CNN bird detector, but the model is not trained yet, so the board uses the BirdNET windows for now.</p>
+      </section>
+
+      <section class="entry" id="selftest">
+        <h4 class="section">✦ A self-test, then off the breadboard <span class="tag micro">MICROELECTRONICS</span></h4>
+        <div class="figure-notes">
+          <figure><img src="assets/source/W15/22-upload-selftest.jpg" width="1550" height="1395" loading="lazy" alt="Arduino IDE uploading dawn_selftest.ino to the Feather ESP32 V2, with the Tools menu open and Upload Speed set to 460800"><figcaption>Uploading the self-test sketch, upload speed 460800.</figcaption></figure>
+          <p>Before the real program, I uploaded a separate test sketch that checks one part at a time: the board, the two Hall sensors, the stylus light, the motor, the speaker and Wi-Fi. When something failed, I could tell which part to look at.</p>
+        </div>
+        <ul class="notes">
+          <li>The planned circuit board was dropped. We joined the wires directly instead.</li>
+          <li>For the stylus light, I used a spare channel on the motor driver.</li>
+          <li>Touching a lead to the back of the driver board confirmed the right output: the LED turned on.</li>
+        </ul>
+        <div class="amb-grid">
+          <figure><img src="assets/source/W15/23-off-breadboard.jpg" width="1200" height="1600" loading="lazy" alt="The Feather taken off the breadboard, with wires joined directly"><figcaption>Off the breadboard, wires joined directly.</figcaption></figure>
+          <figure><img src="assets/source/W15/25-driver-back.jpg" width="1200" height="1600" loading="lazy" alt="Touching a wire to a pad on the back of the ULN2003 driver board"><figcaption>Finding the driver output for the stylus LED.</figcaption></figure>
+          <figure><video controls playsinline preload="none" width="810" height="1080" poster="assets/source/W15/26-stylus-led-test-2-poster.jpg"><source src="assets/source/W15/26-stylus-led-test-2.mp4" type="video/mp4"></video><figcaption>The stylus LED lights when the lead touches the output.</figcaption></figure>
+        </div>
+        <p><strong>Reflection:</strong> moving off the breadboard brings new problems, like a cold joint or a swapped wire. A test that names the part that failed makes "it doesn't work" into one thing to fix.</p>
+      </section>
+
+      <section class="entry" id="bird-box">
+        <h4 class="section">✦ The bird-shaped front box, v7 → v9 <span class="tag fab">FABRICATION</span></h4>
+        <p>The front box went from a plain round cap to a bird:</p>
+        <table class="model-table iteration-table">
+          <thead><tr><th>Version</th><th>What changed</th></tr></thead>
+          <tbody>
+            <tr><td>v6</td><td>Round cap.</td></tr>
+            <tr><td>v7 trial</td><td>Bird form, which we could switch with the round cap in the model viewer to compare.</td></tr>
+            <tr><td>v7</td><td>Bird-shaped front box: a cap with a wave grille, and an inset base with pins and snap tabs. Pins, snap tabs and hot glue, no screws.</td></tr>
+            <tr><td>v8 / v9</td><td>Smooth surface (v8), then a rounder top and a 23.4 mm cap with a matching base (v9).</td></tr>
+          </tbody>
+        </table>
+        <p><strong>Reflection:</strong> the bird gives the sound something to come from. The birdsong comes out of a bird.</p>
+      </section>
+
+      <a class="back" href="week-16.html">Next: Week 16 →</a><br>
+      <a class="back" href="week-14.html">← Week 14</a> · <a class="back" href="index.html">Back to journal</a>
+    </main>
+  </body>
+</html>

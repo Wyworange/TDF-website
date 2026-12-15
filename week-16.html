@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Week 16 — Ambient Display: Final Assembly</title>
+    <link rel="stylesheet" href="journal.css">
+  </head>
+  <body class="week-seven-page week-nine-page ambient-page">
+    <header class="masthead"><h1><a href="index.html">TDF</a></h1><h1>Ambient Display</h1><h1>Yuwen Wang</h1></header>
+
+    <main>
+      <h2 class="week-title">Week 16</h2>
+
+      <h3 class="day">Tuesday, Dec 8 · Map, Wi-Fi &amp; the last night</h3>
+
+      <section class="entry" id="map">
+        <h4 class="section">✦ Designing and laser cutting the map <span class="tag fab">FABRICATION</span></h4>
+        <div class="figure-notes">
+          <figure class="nine-portrait"><video controls playsinline preload="none" width="810" height="1080" poster="assets/source/W16/27-laser-cut-poster.jpg"><source src="assets/source/W16/27-laser-cut.mp4" type="video/mp4"></video><figcaption>The laser cutter at work.</figcaption></figure>
+          <ul class="notes">
+            <li>The land on the clear disc is engraved, with small bird shapes left clear.</li>
+            <li>Each of six bird regions has its own bird symbol.</li>
+            <li>The birds scatter like a flock flying west with the dawn.</li>
+            <li>More birds in a region stand for a larger share of the world's bird species.</li>
+          </ul>
+        </div>
+        <table class="model-table iteration-table">
+          <thead><tr><th>Version</th><th>Laser file</th></tr></thead>
+          <tbody>
+            <tr><td>v10</td><td>Map disc with a bird pattern layer on the front face, cut in 3 steps, plus a 30 mm test coupon.</td></tr>
+            <tr><td>v11</td><td>Single-face Illustrator files: land engraved with clear bird cut-outs, no flipping.</td></tr>
+          </tbody>
+        </table>
+        <p><strong>Reflection:</strong> v10 needed three steps and a test coupon. v11 puts everything on one face, so the disc never has to be flipped and lined up again on the laser bed. Fewer steps, fewer chances for a cut in the wrong place.</p>
+      </section>
+
+      <section class="entry" id="online">
+        <h4 class="section">✦ Getting online <span class="tag micro">MICROELECTRONICS</span></h4>
+        <p>The turntable needs Wi-Fi to fetch recordings, and a small controller can't use a normal campus login page. So I wrote a short sketch to read the board's MAC address and registered it as a device on the Berkeley network.</p>
+        <div class="amb-grid two">
+          <figure><img src="assets/source/W16/28-mac-address.jpg" width="1418" height="1408" loading="lazy" alt="Arduino IDE with a short sketch that reads the Wi-Fi MAC address; the serial monitor prints the address, which is blurred"><figcaption>Reading the MAC address (address hidden).</figcaption></figure>
+          <figure><img src="assets/source/W16/30-wifi-registered.jpg" width="1600" height="737" loading="lazy" alt="GetOnline at UC Berkeley page saying the IoT device has been successfully registered and is now active"><figcaption>The controller registered on the Berkeley network.</figcaption></figure>
+        </div>
+        <pre class="nine-code"><code>void readMacAddress(){
+  uint8_t baseMac[6];
+  esp_err_t ret = esp_wifi_get_mac(WIFI_IF_STA, baseMac);
+  if (ret == ESP_OK) {
+    Serial.printf("%02x:%02x:%02x:%02x:%02x:%02x\n",
+                  baseMac[0], baseMac[1], baseMac[2],
+                  baseMac[3], baseMac[4], baseMac[5]);
+  } else {
+    Serial.println("Failed to read MAC address");
+  }
+}</code></pre>
+      </section>
+
+      <section class="entry" id="last-night">
+        <h4 class="section">✦ The last night <span class="tag fab">FABRICATION</span> <span class="tag micro">MICROELECTRONICS</span></h4>
+        <p>The evening before the critique, the electronics went into the enclosure and the parts came together.</p>
+        <ol class="timeline">
+          <li><time>Dec 7, 5:00 pm</time><span>Laser cutting.</span></li>
+          <li><time>11:25 pm</time><span>Self-test with the electronics in the enclosure.</span></li>
+          <li><time>Dec 8, 12:06 am</time><span>Bird front fitted, stylus light on.</span></li>
+          <li><time>12:23 am</time><span>Tilting the plate to check the disc.</span></li>
+          <li><time>12:25 am</time><span>The map disc turns.</span></li>
+          <li class="peak"><time>2:38 am</time><span>Standing on its legs, with light and sound.</span></li>
+          <li class="peak"><time>3:16 am</time><span>Last recording of the night.</span></li>
+        </ol>
+
+        <p><strong>Enclosure and electronics</strong></p>
+        <div class="amb-grid">
+          <figure><img src="assets/source/W16/31-assembly-arm.jpg" width="1200" height="1600" loading="lazy" alt="Fitting the tonearm base next to the engraved clear map disc"><figcaption>Fitting the tonearm base beside the engraved disc.</figcaption></figure>
+          <figure><video controls playsinline preload="none" width="810" height="1080" poster="assets/source/W16/32-selftest-enclosure-poster.jpg"><source src="assets/source/W16/32-selftest-enclosure.mp4" type="video/mp4"></video><figcaption>Running the self-test inside the enclosure.</figcaption></figure>
+          <figure><img src="assets/source/W16/33-enclosure-wiring.jpg" width="1200" height="1600" loading="lazy" alt="Wires and boards being fitted into the rear enclosure"><figcaption>Fitting the wiring into the rear enclosure.</figcaption></figure>
+          <figure><video controls playsinline preload="none" width="810" height="1080" poster="assets/source/W16/35-bird-stylus-light-poster.jpg"><source src="assets/source/W16/35-bird-stylus-light.mp4" type="video/mp4"></video><figcaption>Bird front in place, stylus light on.</figcaption></figure>
+          <figure><img src="assets/source/W16/36-enclosure-closed.jpg" width="1200" height="1600" loading="lazy" alt="The closed translucent rear enclosure seen from behind"><figcaption>The closed rear enclosure, from behind.</figcaption></figure>
+          <figure><img src="assets/source/W16/37-motor-mount.jpg" width="1200" height="1600" loading="lazy" alt="Fastening the motor mount so the drive wheel presses against the edge of the disc"><figcaption>Fastening the motor mount against the disc edge.</figcaption></figure>
+        </div>
+
+        <p><strong>Motion tests</strong></p>
+        <div class="amb-grid">
+          <figure><video controls playsinline preload="none" width="810" height="1080" poster="assets/source/W16/38-tilt-test-poster.jpg"><source src="assets/source/W16/38-tilt-test.mp4" type="video/mp4"></video><figcaption>Tilting the plate to see if the disc stays in place.</figcaption></figure>
+          <figure><video controls playsinline preload="none" width="810" height="1080" poster="assets/source/W16/39-disc-turning-poster.jpg"><source src="assets/source/W16/39-disc-turning.mp4" type="video/mp4"></video><figcaption>The map disc turning under motor control.</figcaption></figure>
+          <figure><img src="assets/source/W16/42-late-rewiring.jpg" width="1200" height="1600" loading="lazy" alt="The enclosure opened again late at night to adjust the wiring"><figcaption>Reopening the enclosure to adjust the wiring.</figcaption></figure>
+        </div>
+
+        <p><strong>Light and sound</strong></p>
+        <div class="amb-grid two">
+          <figure><img src="assets/source/W16/41-light-ring.jpg" width="1200" height="1600" loading="lazy" alt="The turntable standing on its legs with a soft light ring glowing behind the bird"><figcaption>On its legs, with the light ring on behind the bird.</figcaption></figure>
+          <figure><video controls playsinline preload="none" width="810" height="1080" poster="assets/source/W16/45-light-and-sound-poster.jpg"><source src="assets/source/W16/45-light-and-sound.mp4" type="video/mp4"></video><figcaption>The light ring breathing during playback.</figcaption></figure>
+        </div>
+        <ul class="notes">
+          <li><strong>Light ring:</strong> it wasn't in the original plan, so it isn't on the project website. We added it on the last night. It is a WS2812 ring on A0, with a 330–470 Ω resistor before DI.</li>
+          <li>While birdsong plays, it breathes in warm white (about 2700 K), one breath every 4 seconds. When the sound stops, it fades out slowly.</li>
+          <li>It runs in its own task, so the breathing doesn't stop when the board is busy downloading.</li>
+        </ul>
+      </section>
+
+      <section class="entry" id="v7">
+        <h4 class="section">✦ Firmware v7: fixing the zero <span class="tag micro">MICROELECTRONICS</span></h4>
+        <p>One problem came from assembly: the home magnet ended up 180° away from the map's true zero. The offset is constant, so I fixed it in code instead of rebuilding the part:</p>
+        <pre class="nine-code"><code>const float HOME_OFFSET_DEG = 180;   // the home magnet sits opposite the true zero
+...
+// when the Hall sensor triggers, the disc is really at HOME_OFFSET_DEG,
+// so the target angle subtracts that offset
+float discDeg = fmod(STYLUS_DEG - HOME_OFFSET_DEG - dawnLongitude(time(nullptr)) + 1080.0, 360.0);</code></pre>
+        <ul class="notes">
+          <li>v7 also adds the light ring, and the stylus LED moves to channel 6 of the driver (IN6, OUT6 on pin 11).</li>
+          <li>If the two Hall sensor wires are soldered the other way round, swapping A5 and A1 in two lines of code fixes it.</li>
+        </ul>
+      </section>
+
+      <hr class="section-divider">
+
+      <h3 class="day">Thursday, Dec 10 · Final &amp; reflection</h3>
+
+      <section class="entry" id="final">
+        <h4 class="section">✦ Final: Dawn Chorus Turntable</h4>
+        <figure class="final-photo"><img src="assets/source/W16/final-product.jpg" width="2400" height="1601" loading="lazy" alt="The finished Dawn Chorus Turntable: a clear acrylic plate leaning on two metal legs, with an engraved world map disc marked in UTC time zones, a white 3D-printed bird glowing softly at the centre, and a white tonearm with a round counterweight on the right"><figcaption>The finished turntable.</figcaption></figure>
+        <p class="tagline">Dawn is always breaking somewhere. This turntable lets you hear it.</p>
+        <figure class="final-photo"><video controls playsinline preload="none" width="1280" height="720" poster="assets/source/W16/dawn-turntable-final-poster.jpg"><source src="assets/source/W16/dawn-turntable-final.mp4" type="video/mp4"></video><figcaption>Final video.</figcaption></figure>
+        <div class="figure-notes">
+          <figure class="nine-portrait"><video controls playsinline preload="none" width="810" height="1080" poster="assets/source/W16/46-final-night-poster.jpg"><source src="assets/source/W16/46-final-night.mp4" type="video/mp4"></video><figcaption>Working at 3:16 am on the day of the critique.</figcaption></figure>
+          <div>
+            <p><strong>Results</strong></p>
+            <ul class="notes">
+              <li>The disc turns and the turntable plays sound.</li>
+              <li>A light ring glows behind the bird during playback.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h4 class="section">✦ How it changed over the four weeks</h4>
+        <table class="model-table iteration-table">
+          <thead><tr><th>Part</th><th>Iterations</th></tr></thead>
+          <tbody>
+            <tr><td>Sound</td><td>BirdNET too big for the board → spectral gating tested on 24 recordings → lighter version on the board using the BirdNET windows → CNN detector written, not trained yet.</td></tr>
+            <tr><td>Circuit</td><td>Single modules → full breadboard → self-test → circuit board dropped, wires joined directly → stylus LED on a spare driver channel → light ring added.</td></tr>
+            <tr><td>Firmware</td><td>v6 → v7: 180° home offset fixed in code, light ring added.</td></tr>
+            <tr><td>Tonearm</td><td>v5.1 → v6 → v6.1 detent → v6.2 grooved wheel → v6.3 stylus gap → v6.4 headshell.</td></tr>
+            <tr><td>Front box</td><td>Round cap → bird trial → bird with snap tabs (v7) → smoother, rounder bird (v8 / v9).</td></tr>
+            <tr><td>Map</td><td>Three-step file with a test coupon (v10) → single-face engraving (v11).</td></tr>
+          </tbody>
+        </table>
+
+        <h4 class="section">✦ Add-on: changing the time zone</h4>
+        <p>I also wrote <code>keys.h</code>: press 1 and the map turns one time zone (+1 hour, 15°), press 0 and it goes back to the real dawn.</p>
+        <ul class="notes">
+          <li>From any phone or computer on the same Wi-Fi: open <code>http://dawn.local</code> and press 1 or tap the button.</li>
+          <li>From the serial monitor: type 1 and Enter.</li>
+          <li>A Bluetooth (BLE) keyboard can also connect directly, but this option is switched off for now.</li>
+        </ul>
+
+        <p><strong>Reflection:</strong> what worked was the method: test each module alone, then put them together. Most of the putting together happened in one evening and night (Dec 7–8), so problems like the home magnet offset and the rewiring only showed up at that stage. The offset is now fixed in v7.</p>
+        <p><strong>Next step:</strong> I would like to rethink the concept.</p>
+
+        <h4 class="section">✦ Code and files</h4>
+        <ul class="file-list">
+          <li>Firmware v7: <a href="assets/source/ambient-code/dawn_turntable/dawn_turntable.ino">dawn_turntable.ino</a>, with <a href="assets/source/ambient-code/dawn_turntable/birddet.h">birddet.h</a>, <a href="assets/source/ambient-code/dawn_turntable/clipprep.h">clipprep.h</a>, <a href="assets/source/ambient-code/dawn_turntable/bird_model.h">bird_model.h</a> and <a href="assets/source/ambient-code/dawn_turntable/keys.h">keys.h</a></li>
+          <li>Firmware v6 (before the fix): <a href="assets/source/ambient-code/dawn_turntable/dawn_turntable_v6.ino">dawn_turntable_v6.ino</a></li>
+          <li>Sound filter test: <a href="assets/source/ambient-code/dawn_chorus_test/README.md">README</a>, <a href="assets/source/ambient-code/dawn_chorus_test/src/clip_processor.cpp">clip_processor.cpp</a>, <a href="assets/source/ambient-code/dawn_chorus_test/src/birdweather.cpp">birdweather.cpp</a>, <a href="assets/source/ambient-code/dawn_chorus_test/src/main.cpp">main.cpp</a></li>
+          <li>Version history: <a href="assets/source/ambient-code/version-history.txt">version-history.txt</a></li>
+          <li>Circuit and system diagrams: <a href="week-15.html#breadboard">Week 15</a> and <a href="week-14.html#concept">Week 14</a></li>
+          <li>Project website and build guide: <a href="https://danlinhuang0428-collab.github.io/dawn-turntable/">danlinhuang0428-collab.github.io/dawn-turntable</a></li>
+        </ul>
+      </section>
+
+      <a class="back" href="week-15.html">← Week 15</a> · <a class="back" href="index.html">Back to journal</a>
+    </main>
+  </body>
+</html>
